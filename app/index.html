@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<!-- COLOURS: change the values in the next line. Each theme is listed in THEMES in the script below. -->
+<style>
+:root{--ink:#16261c;--mute:#5d6b62;--bg:#f4f6f2;--card:#fff;--line:#dfe5dd;--green:#14532d;--soft:#e3efe5;--sun:#f9d65c;--red:#a8321f;--dk:#1f6a3b;--hp:#cfe3d4;--acc:#14532d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Roboto,system-ui,sans-serif;padding-bottom:84px;user-select:none;-webkit-user-select:none}
+header{background:var(--green);color:#fff;padding:18px 18px 20px}
+h1{font-size:26px;line-height:1.2;margin:0;font-weight:700}header p{margin:4px 0 0;color:var(--hp);font-size:16px}
+.wk{display:flex;align-items:center;gap:8px}.wk div{flex:1}.wk button{width:48px;height:48px;border-radius:50%;border:0;background:var(--dk);color:#fff;font-size:24px}
+.bar{height:10px;border-radius:5px;background:var(--dk);margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun);border-radius:5px;transition:width .3s}
+main{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;padding:14px}
+.task{display:flex;gap:14px;align-items:center}.task .b{flex:1;min-width:0}.k{font-size:14px;color:var(--mute)}.t{font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.tick{flex:none;width:56px;height:56px;border-radius:16px;border:3px solid var(--acc);background:var(--card);color:transparent;font-size:30px;line-height:1}
+.done .tick{background:var(--green);color:#fff}.done .t{color:var(--mute);text-decoration:line-through}
+.link{background:none;border:0;color:var(--acc);font:600 16px Roboto,sans-serif;padding:10px 0 2px;text-align:left}
+input[type=text],input[type=number],input[type=time],input[type=url]{width:100%;height:52px;border:1px solid #b9c5bb;border-radius:12px;padding:0 14px;font:18px Roboto,sans-serif;background:var(--card);color:var(--ink);user-select:text;-webkit-user-select:text}
+label{display:block;font-size:15px;color:var(--mute);margin:16px 0 6px}
+.btn{display:block;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--green);color:#fff;font:600 17px Roboto,sans-serif;margin-top:12px;padding:8px 12px}
+.btn.s{background:var(--soft);color:var(--acc)}.btn.y{background:var(--sun);color:#3a2d00}.btn.r{background:none;color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.al{display:flex;align-items:center;gap:12px}.al .b{flex:1;min-width:0}.tm{font-size:30px;font-weight:700;line-height:1.1}.off .tm,.off .t{color:#98a39b}
+.sw{flex:none;width:60px;height:34px;border-radius:17px;border:0;background:#b9c5bb;position:relative}.sw:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .15s}.sw.on{background:var(--green)}.sw.on:after{left:30px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.days button{height:46px;border-radius:12px;border:1px solid #b9c5bb;background:var(--card);font:600 15px Roboto,sans-serif;color:var(--ink);padding:0}.days .on{background:var(--green);color:#fff;border-color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--card);border-top:1px solid var(--line);display:flex}nav button{flex:1;border:0;background:none;font:600 15px Roboto,sans-serif;color:var(--mute)}nav .on{color:var(--acc);box-shadow:inset 0 4px var(--acc)}
+.warn{border-color:#e0b72f;background:var(--warn,#fff8dc)}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0}.row+.row{border-top:1px solid var(--line)}.ok{color:var(--acc);font-weight:600}
+.row button{border:0;border-radius:10px;background:var(--sun);color:#3a2d00;font:600 15px Roboto,sans-serif;min-height:44px;padding:0 16px}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;background:#16261c;color:#fff;border-radius:12px;padding:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}#toast.on{opacity:1}
+h2{font-size:19px;margin:0 0 4px}.sub{color:var(--mute);font-size:16px;margin:0}
+.left .task{flex-direction:row-reverse}.big main,.big header{zoom:1.15}.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.sws button{height:48px;border-radius:14px;border:3px solid transparent;color:#fff;font-size:20px}.sws .on{border-color:var(--sun)}
+</style></head><body><header id="hd"></header><main id="m"></main>
+<nav><button data-p="week">This week</button><button data-p="alarms">Alarms</button><button data-p="setup">Setup</button></nav><div id="toast" role="status"></div>
+<script>
+var S={tasks:[],alarms:[]},page='week',wk=null,open_=null,edit=null,note='',D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var THEMES={Green:['#14532d','#1f6a3b','#cfe3d4','#e3efe5','#14532d'],Blue:['#123c69','#1f5488','#cfdef0','#e2ecf7','#123c69'],Maroon:['#6b1a2e','#87304a','#f0d3da','#f7e6ea','#6b1a2e'],Purple:['#452769','#5c3b85','#ddd0ee','#eee7f7','#452769'],Orange:['#8a3a0c','#a4501f','#f6dccb','#fbeadf','#8a3a0c'],Dark:['#1d3a2a','#2c5740','#b9cfc1','#26352c','#8fd6a8']};
+function kv(k,d){try{return (Phone.kvGet&&Phone.kvGet(k))||d}catch(e){return d}}
+function look(){var n=kv('theme','Green'),t=THEMES[n]||THEMES.Green,r=document.documentElement.style,k=n=='Dark';['--green','--dk','--hp','--soft','--acc'].forEach(function(v,i){r.setProperty(v,t[i])});
+ [['--ink','#e8efe9','#16261c'],['--mute','#a3b0a7','#5d6b62'],['--bg','#101613','#f4f6f2'],['--card','#1a231e','#fff'],['--line','#2c3831','#dfe5dd'],['--red','#ff9d8a','#a8321f'],['--warn','#3a3112','#fff8dc']].forEach(function(v){r.setProperty(v[0],v[k?1:2])});
+ document.body.className=(kv('tick','Right')=='Left'?'left ':'')+(kv('text','Normal')=='Large'?'big':'');if(Phone.setBar)Phone.setBar(t[0])}
+function $(i){return document.getElementById(i)}
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function two(n){return (n<10?'0':'')+n}
+function iso(d){return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+function nice(s){var p=s.split('-');return +p[2]+' '+M[p[1]-1]}
+function clock(x,m){return (x%12||12)+':'+two(m)+(x<12?' am':' pm')}
+function toast(t){var e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.x);toast.x=setTimeout(function(){e.className=''},3200)}
+function load(){try{S=JSON.parse(Phone.state())}catch(e){}}
+function refresh(){var a=document.activeElement;load();if(a&&a.tagName=='INPUT'&&$('m').contains(a))return;draw()}
+function syncing(){note='Saving to sheet...';if(page!='alarms')head()}
+function updated(m,say){refresh();if(m=='new')toast('New update is ready. Open Setup.');else if(say)toast(m=='same'?'You have the latest version':m)}
+function synced(e){note=e;refresh()}
+function weeks(){var a={};S.tasks.forEach(function(t){if(t.type!='Weight'){var w=a[t.week]||(a[t.week]={s:t.start,e:t.end,n:+t.week});if(t.start<w.s)w.s=t.start}});return Object.keys(a).map(function(k){return a[k]}).sort(function(x,y){return x.n-y.n})}
+function nowWeek(W){var d=iso(new Date()),r=W[0];W.forEach(function(w){if(w.s<=d)r=w});return r}
+function list(w){return S.tasks.filter(function(t){return t.type=='Weight'?(t.start<=w.e&&t.end>=w.s):+t.week==w.n})}
+function status(){if(note)return note;if(!S.url)return 'Saved on this phone';if(S.waiting)return S.waiting+' change(s) waiting for internet';return 'Saved in Google Sheet'}
+function head(){var W,w,L,n;
+ if(page=='week'){W=weeks();if(!W.length)return;w=W.filter(function(x){return x.n==wk})[0]||nowWeek(W);L=list(w);n=L.filter(function(t){return t.done}).length;
+  $('hd').innerHTML='<div class="wk"><button data-a="prev" aria-label="Previous week">‹</button><div style="text-align:center"><h1>'+nice(w.s)+' to '+nice(w.e)+'</h1><p>Week '+w.n+(w.n==nowWeek(W).n?', this week':'')+'</p></div><button data-a="next" aria-label="Next week">›</button></div><div class="bar"><i style="width:'+(100*n/L.length)+'%"></i></div><p style="display:flex;justify-content:space-between;gap:12px;margin-top:8px"><span>'+n+' of '+L.length+' done</span><span style="text-align:right">'+h(status())+'</span></p>'}
+ else $('hd').innerHTML=page=='alarms'?'<h1>Alarms</h1><p>'+(edit?'Changes save by themselves':'Each alarm can have its own music')+'</p>':'<h1>Setup</h1><p>Do these once so alarms always ring</p>'}
+function draw(){head();document.querySelectorAll('nav button').forEach(function(b){b.className=b.dataset.p==page?'on':''});$('m').innerHTML=page=='week'?week():page=='alarms'?(edit?editor():alarms()):setup()}
+function week(){var W=weeks();if(!W.length)return '<p>No tasks found.</p>';var w=W.filter(function(x){return x.n==wk})[0]||nowWeek(W),o='';
+ list(w).forEach(function(t){var isO=open_==t.id;o+='<div class="card'+(t.done?' done':'')+'"><div class="task"><div class="b"><div class="k">'+h(t.type)+'</div><div class="t">'+h(t.task)+'</div><div class="k">'+h(t.when)+'</div></div><button class="tick" data-a="tick" data-i="'+h(t.id)+'" aria-label="'+(t.done?'Mark not done':'Mark done')+'">✓</button></div>'+
+ (isO?(t.type=='Weight'?'<label for="kg">My weight (kg)</label><input id="kg" type="number" inputmode="decimal" step="0.1" value="'+h(t.kg)+'">':'')+'<label for="rm">Note</label><input id="rm" type="text" maxlength="300" value="'+h(t.remarks)+'"><button class="btn" data-a="savenote" data-i="'+h(t.id)+'">Save</button>'
+ :'<button class="link" data-a="open" data-i="'+h(t.id)+'">'+(t.type=='Weight'?(t.kg?h(t.kg)+' kg. Change':'Write my weight'):(t.remarks?'Note: '+h(t.remarks):'Add a note'))+'</button>')+'</div>'});
+ var all=S.tasks.filter(function(t){return t.type!='Weight'}),past=all.filter(function(t){return t.end<iso(new Date())}),miss=past.filter(function(t){return !t.done}).length;
+ return o+'<div class="card"><h2>Whole year</h2><p class="sub">'+all.filter(function(t){return t.done}).length+' of '+all.length+' tasks done. '+(miss?miss+' missed in past weeks.':'Nothing missed.')+'</p></div>'}
+function rep(a){if(a.dom>0)return 'Every month, date '+a.dom;var s=a.days.map(function(x){return x?1:0}).join('');return s=='1111111'?'Every day':s=='0111110'?'Mon to Fri':s=='1000001'?'Sat and Sun':a.days.map(function(x,i){return x?D[i]:''}).filter(String).join(', ')||'No day chosen'}
+function nx(a){if(!a.on)return 'Off';if(!(a.next>0))return 'Choose a day';var d=new Date(a.next),t=new Date(),y=new Date();y.setDate(y.getDate()+1);return 'Rings '+(iso(d)==iso(t)?'today':iso(d)==iso(y)?'tomorrow':D[d.getDay()]+', '+d.getDate()+' '+M[d.getMonth()])}
+function alarms(){var o='';if(bad())o+='<div class="card warn"><h2>Finish Setup first</h2><p class="sub">Your phone may block the alarms until you do.</p><button class="btn y" data-a="go" data-p="setup">Open Setup</button></div>';
+ S.alarms.slice().sort(function(a,b){return a.id-b.id}).forEach(function(a){o+='<div class="card'+(a.on?'':' off')+'"><div class="al"><div class="b"><div class="tm">'+clock(a.h,a.m)+'</div><div class="t">'+h(a.name)+'</div><div class="k">'+h(rep(a))+'. '+nx(a)+'</div><div class="k">♪ '+h(a.soundName)+'</div></div><button class="sw'+(a.on?' on':'')+'" role="switch" aria-checked="'+!!a.on+'" aria-label="Alarm on or off" data-a="sw" data-i="'+a.id+'"></button></div><div class="two"><button class="btn s" data-a="edit" data-i="'+a.id+'">Change</button><button class="btn y" data-a="test" data-i="'+a.id+'">Test</button></div></div>'});
+ return o+'<button class="btn" data-a="add">Add an alarm</button>'}
+function cur(){return S.alarms.filter(function(a){return a.id==edit})[0]}
+function editor(){var a=cur();if(!a){edit=null;return alarms()}
+ return '<div class="card"><label for="nm" style="margin-top:0">Name</label><input id="nm" type="text" maxlength="60" value="'+h(a.name)+'"><label for="tm">Time</label><input id="tm" type="time" value="'+two(a.h)+':'+two(a.m)+'">'+
+ '<label>Repeat</label><div class="two"><button class="btn'+(a.dom?' s':'')+'" style="margin-top:0" data-a="mode" data-v="0">Days of week</button><button class="btn'+(a.dom?'':' s')+'" style="margin-top:0" data-a="mode" data-v="1">Once a month</button></div>'+
+ (a.dom?'<label for="dm">Date of the month</label><input id="dm" type="number" inputmode="numeric" min="1" max="31" value="'+a.dom+'">':'<div class="days" style="margin-top:12px">'+[1,2,3,4,5,6,0].map(function(i){return '<button class="'+(a.days[i]?'on':'')+'" aria-pressed="'+!!a.days[i]+'" data-a="day" data-v="'+i+'">'+D[i]+'</button>'}).join('')+'</div>')+'<p class="k" id="nx" style="margin:12px 0 0">'+nx(a)+'</p></div>'+
+ '<div class="card"><h2>Music</h2><p class="sub">♪ '+h(a.soundName)+'</p><div class="two"><button class="btn s" data-a="song">My song</button><button class="btn s" data-a="tone">Phone sounds</button></div></div>'+
+ '<div class="card"><h2>Test</h2><p class="sub">Hear it now, or lock your phone and wait 15 seconds.</p><div class="two"><button class="btn y" data-a="test" data-i="'+a.id+'">Ring now</button><button class="btn y" data-a="later" data-i="'+a.id+'">Ring in 15 sec</button></div></div><button class="btn" data-a="back">Finish</button><button class="btn r" data-a="del">Delete this alarm</button>'}
+function bad(){return !S.notifyOk||!S.fullOk||!S.batteryOk||!S.volume}
+function setup(){function r(ok,t,y,w){return '<div class="row"><div>'+t+'</div>'+(ok?'<span class="ok">✓ OK</span>':'<button data-a="set" data-v="'+w+'">'+y+'</button>')+'</div>'}
+ return (S.uiNew?'<div class="card warn"><h2>New update is ready</h2><button class="btn y" data-a="reload">Update now</button></div>':'')+'<div class="card"><h2>Alarm checks</h2>'+r(S.notifyOk,'Allow notifications','Allow','notify')+r(S.fullOk,'Show alarm on locked screen','Allow','full')+r(S.batteryOk,'Battery: choose "Don\'t optimise" for Plan 2027','Open','battery')+r(S.volume,'Alarm volume is on','Turn up','volume')+
+ '<p class="k">On Xiaomi, Vivo, Oppo and Realme phones, also turn on Autostart for this app.</p><button class="btn s" data-a="set" data-v="app">Open app settings</button></div>'+
+ '<div class="card"><h2>Google Sheet</h2><p class="sub">'+(S.url?h(status())+(S.synced?'. Last saved '+new Date(S.synced).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''):'Not connected yet. Your ticks are safe on this phone and will be sent after you connect.')+'</p><label for="ur">Sheet connection link</label><input id="ur" type="url" placeholder="https://script.google.com/..." value="'+h(S.url)+'"><button class="btn" data-a="url">'+(S.url?'Save link':'Connect')+'</button>'+(S.url?'<button class="btn s" data-a="sync">Save to sheet now</button>':'')+'</div>'+lookCard()+'<div class="card"><h2>App updates from GitHub</h2><p class="sub">'+(S.repo?'Connected to '+h(S.repo):'Not connected yet')+'</p><label for="rp">GitHub name / repository</label><input id="rp" type="text" autocapitalize="off" autocorrect="off" placeholder="yourname/plan-2027-app" value="'+h(S.repo)+'"><button class="btn" data-a="repo">'+(S.repo?'Save':'Connect')+'</button>'+(S.repo?'<button class="btn s" data-a="check">Check for update</button>':'')+'</div><p class="k" style="text-align:center">App 1.'+((S.app||3)-1)+', screens: '+(S.uiV?'GitHub '+h(S.uiV.slice(0,6)):'built-in')+'</p>'}
+function lookCard(){function opt(k,d,o){return '<div class="two">'+o.map(function(v){return '<button class="btn'+(kv(k,d)==v?'':' s')+'" style="margin-top:0" data-a="look" data-k="'+k+'" data-v="'+v+'">'+v+'</button>'}).join('')+'</div>'}
+ return '<div class="card"><h2>Look</h2><label style="margin-top:8px">Colour</label><div class="sws">'+Object.keys(THEMES).map(function(n){var on=kv('theme','Green')==n;return '<button aria-label="'+n+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'" style="background:'+(n=='Dark'?'#101613':THEMES[n][0])+'" data-a="look" data-k="theme" data-v="'+n+'">'+(on?'✓':'')+'</button>'}).join('')+'</div><label>Tick button side</label>'+opt('tick','Right',['Left','Right'])+'<label>Text size</label>'+opt('text','Normal',['Normal','Large'])+'</div>'}
+function put(a){Phone.saveAlarm(JSON.stringify(a));refresh()}
+function keep(){var a=cur();if(!a)return;var n=$('nm'),t=$('tm'),d=$('dm');if(n&&n.value.trim())a.name=n.value.trim();if(t&&t.value){a.h=+t.value.slice(0,2);a.m=+t.value.slice(3,5)}if(d)a.dom=Math.min(31,Math.max(1,parseInt(d.value)||1));Phone.saveAlarm(JSON.stringify(a))}
+function goBack(){if(edit){keep();edit=null;load();draw();return true}if(open_){open_=null;draw();return true}if(page!='week'||wk){page='week';wk=null;draw();return true}return false}
+document.addEventListener('change',function(e){if(edit&&/^(nm|tm|dm)$/.test(e.target.id)){keep();load();var r=$('nx');if(r)r.textContent=nx(cur())}});
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(edit&&document.activeElement)document.activeElement.blur();
+ if(b.dataset.p&&!b.dataset.a){if(edit)keep();edit=open_=null;wk=null;page=b.dataset.p;load();draw();scrollTo(0,0);return}
+ var x=b.dataset,i=x.i,a,t,W,w,k;if(edit&&x.a!='del')keep();
+ if(x.a=='tick'||x.a=='savenote'||x.a=='open')t=S.tasks.filter(function(q){return q.id==i})[0];
+ switch(x.a){
+ case 'tick':t.done=!t.done;note='';Phone.setTask(t.id,t.done,t.kg||'',t.remarks||'');if(t.done&&navigator.vibrate)navigator.vibrate(30);refresh();break;
+ case 'open':open_=i;draw();var f=$('kg')||$('rm');if(f)f.focus();break;
+ case 'savenote':k=$('kg')?$('kg').value.trim():(t.kg||'');if($('kg')&&k&&!(+k>=20&&+k<=300)){toast('Write your weight in kg, like 55.4');return}document.activeElement.blur();Phone.setTask(t.id,$('kg')?!!k:t.done,k,$('rm').value.trim());open_=null;refresh();toast('Saved');break;
+ case 'prev':case 'next':W=weeks();w=wk||nowWeek(W).n;w+=x.a=='next'?1:-1;if(W.some(function(q){return q.n==w}))wk=w;open_=null;draw();break;
+ case 'sw':a=S.alarms.filter(function(q){return q.id==i})[0];a.on=!a.on;put(a);break;
+ case 'edit':edit=+i;draw();scrollTo(0,0);break;
+ case 'add':k=Math.max.apply(0,S.alarms.map(function(q){return q.id}).concat(0))+1;edit=k;put({id:k,name:'New alarm',h:21,m:0,days:[true,true,true,true,true,true,true],dom:0,on:true,sound:'',soundName:'Phone alarm sound'});scrollTo(0,0);break;
+ case 'mode':a=cur();a.dom=+x.v?(a.dom||1):0;put(a);break;
+ case 'day':a=cur();a.days[+x.v]=!a.days[+x.v];put(a);break;
+ case 'song':Phone.pickSong(edit);break;case 'tone':Phone.pickTone(edit);break;
+ case 'test':Phone.testNow(+i);break;case 'later':Phone.testLater(+i);toast('Lock your phone now. It rings in 15 seconds.');break;
+ case 'back':edit=null;load();draw();scrollTo(0,0);break;
+ case 'del':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}k=edit;edit=null;Phone.deleteAlarm(k);refresh();toast('Alarm deleted');break;
+ case 'look':Phone.kvSet(x.k,x.v);look();draw();break;
+ case 'repo':k=$('rp').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,'');if(k&&!/^[A-Za-z0-9-]{1,39}\/[\w.-]{1,100}$/.test(k)){toast('Write it like yourname/plan-2027-app');return}$('rp').blur();Phone.setRepo(k);refresh();break;
+ case 'check':toast('Checking GitHub...');Phone.checkUpdate();break;
+ case 'reload':Phone.reload();break;
+ case 'go':page=x.p;draw();scrollTo(0,0);break;
+ case 'set':Phone.settings(x.v);if(x.v=='volume')setTimeout(refresh,300);break;
+ case 'url':k=$('ur').value.trim();if(k&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(k)){toast('This is not the right link. It ends with /exec');return}$('ur').blur();note='';Phone.setUrl(k);refresh();break;
+ case 'sync':note='';Phone.sync();break}
+});
+look();load();draw();if(Phone.ready)Phone.ready();
+</script></body></html>
