@@ -111,8 +111,9 @@ function hix(n){for(var j=0;j<H.habits.length;j++)if(H.habits[j].name==n)return 
 function hstat(){var n=Object.keys(Q).length;if(hbusy)return H?'Saving to sheet...':'Getting your habits...';if(herr)return herr+(n?'. '+n+' change(s) saved on phone':'');return n?n+' change(s) waiting for internet':H?'Saved in Google Sheet':'Not connected yet'}
 function live(j,d){var s=H.habits[j].start;return !s||d>=s}
 function pct(d){var a=0,n=0;d[1].forEach(function(v,j){if(!live(j,d[0])||v=='S')return;n++;a+=v=='Y'?1:v=='M'?.5:0});return n?Math.round(100*a/n):null}
-function st(j){var D=H.days,t=iso(new Date()),o={y:0,n:0,y7:0,n7:0,run:0,best:0,cur:0,skip:0},from=addDay(t,-6),i,v,r=0;
- D.forEach(function(d){v=d[1][j];if(live(j,d[0])){if(d[0]<=t&&new Date(d[0]+'T12:00').getDay()==0)o.skip++;if(v=='S')o.skip--}
+var SKIPS=3; /* skips for each habit in one month; starts again on the 1st */
+function st(j,mo){var D=H.days,t=iso(new Date()),o={y:0,n:0,y7:0,n7:0,run:0,best:0,cur:0,skip:SKIPS},from=addDay(t,-6),i,v,r=0;
+ D.forEach(function(d){v=d[1][j];if(v=='S'&&d[0].slice(0,7)==mo)o.skip--;
   if(v=='Y'||v=='M'){r++;o.best=Math.max(o.best,r)}else if(v=='N')r=0;
   if('YMN'.indexOf(v)>=0&&v){var x=v=='Y'?1:v=='M'?.5:0;o.y+=x;o.n++;if(d[0]>=from){o.y7+=x;o.n7++}}});
  for(i=D.length-1;i>=0;i--){v=D[i][1][j];if((v==''&&D[i][0]==t)||v=='S')continue;if(v=='Y'||v=='M')o.cur++;else break}
@@ -126,8 +127,8 @@ function hhead(){var d,p,o;if(!H){$('hd').innerHTML=TOP+'<h1>'+(page=='today'?'T
  $('hd').innerHTML=TOP+'<div class="wk"><button data-a="hprev" aria-label="Previous day">‹</button><div style="text-align:center"><h1>'+(o?'Today':dn(d[0]))+', '+(p===null?'all skipped':p+'%')+'</h1><p>'+(o?dn(d[0]):'Past day')+'</p></div><button data-a="hnext" aria-label="Next day"'+(o?' style="visibility:hidden"':'')+'>›</button></div><div class="bar"><i style="width:'+(p||0)+'%"></i></div><p style="text-align:right;margin-top:8px">'+h(hstat())+'</p>'}
 function wait(){return '<div class="card"><h2>Your habits will come here</h2><p class="sub">Keep the internet on for the first time. The app gets them from your Habit Tracker sheet.</p><button class="btn" data-a="hsync">Try again</button></div>'}
 function today(){if(!H)return wait();var d=hday(),now=d[0]==iso(new Date()),W={Y:'Done',M:'Partly',N:'Missed',S:'Skip'};
- return H.habits.map(function(x,j){if(!live(j,d[0]))return '';var v=d[1][j],s=st(j),o=now?['Y','M']:['Y','M','N'];if(s.skip>0||v=='S')o.push('S');if(now&&v=='N')o.push('N');
-  return '<div class="card"><div class="hb"><span class="ic">'+h(x.icon)+'</span><div class="b"><div class="t">'+h(x.name)+'</div><div class="k">Streak '+plural(s.cur,'day')+', '+plural(Math.max(0,s.skip),'skip')+' left</div></div></div><div class="ans">'+o.map(function(c){return '<button class="'+(v==c?'on '+c:'')+'" aria-pressed="'+(v==c)+'" aria-label="'+h(x.name)+': '+W[c]+'" data-a="hset" data-i="'+j+'" data-v="'+c+'">'+c+'<small>'+W[c]+'</small></button>'}).join('')+'</div></div>'}).join('')}
+ return H.habits.map(function(x,j){if(!live(j,d[0]))return '';var v=d[1][j],s=st(j,d[0].slice(0,7)),o=now?['Y','M']:['Y','M','N'];if(s.skip>0||v=='S')o.push('S');if(now&&v=='N')o.push('N');
+  return '<div class="card"><div class="hb"><span class="ic">'+h(x.icon)+'</span><div class="b"><div class="t">'+h(x.name)+'</div><div class="k">Streak '+plural(s.cur,'day')+', '+Math.max(0,s.skip)+' of '+SKIPS+' skips left</div></div></div><div class="ans">'+o.map(function(c){return '<button class="'+(v==c?'on '+c:'')+'" aria-pressed="'+(v==c)+'" aria-label="'+h(x.name)+': '+W[c]+'" data-a="hset" data-i="'+j+'" data-v="'+c+'">'+c+'<small>'+W[c]+'</small></button>'}).join('')+'</div></div>'}).join('')}
 var hn=31;
 function hist(){if(!H)return wait();var D=H.days.slice(-hn).reverse();
  return '<div class="card hist"><table><tr><th style="font-size:14px">Date</th><th style="font-size:14px">%</th>'+H.habits.map(function(x){return '<th aria-label="'+h(x.name)+'">'+h(x.icon||x.name.slice(0,2))+'</th>'}).join('')+'</tr>'+D.map(function(d){var p=pct(d);return '<tr data-d="'+d[0]+'"><td>'+nice(d[0])+'</td><td><b>'+(p===null?'-':p)+'</b></td>'+d[1].map(function(v){return '<td><span class="p '+(v||'B')+'">'+(v||'·')+'</span></td>'}).join('')+'</tr>'}).join('')+'</table></div><p class="k">Y done, M partly, N missed, S skipped</p>'+(H.days.length>hn?'<button class="btn s" data-a="hmore">Show more days</button>':'')}
